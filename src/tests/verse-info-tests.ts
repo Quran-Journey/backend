@@ -1,12 +1,11 @@
 import { apiGET } from "./request";
 import { seedData } from "../services/postgres/seed";
-import { Errors, Result } from "../utils/constants";
+import { Errors, ResultData } from "../utils/constants";
 import { Tafsir } from "../models/tafsir/tafsir";
 import { VerseWord } from "../models/verse/verseWord";
 import { VerseWordExplanation } from "../models/word";
 import { ArabicWord } from "../models/word/arabicWord";
 import { VerseInformation } from "../models/verse/verseInformation";
-import { AxiosResponse } from "axios";
 import { getVerseWordExplanations } from "../services/postgres/verseInfo";
 
 export async function verseInfoTests() {
@@ -17,10 +16,10 @@ export async function verseInfoTests() {
         let arabicWord = seedData.ArabicWord[0];
         let verseWord = seedData.VerseWord[0];
 
-        const resp : AxiosResponse = await apiGET(`/verse/1`);
+        const resp = await apiGET<ResultData<VerseInformation>>(`/verse/1`);
         expect(resp.data.success).toEqual(true);
 
-        const result: VerseInformation = resp.data.data[0];
+        const result = resp.data.data[0];
         expect(result.reflection!.length).toEqual(2);
         expect(result.reflection![0]).toEqual(reflectionInfo);
         expect(result.verse!.verseIndex).toEqual(verse.verseIndex);
@@ -31,16 +30,17 @@ export async function verseInfoTests() {
     it("get verse info with only verse explanation and one reflection", async () => {
         let arabicWord = seedData.ArabicWord[2];
         let verseWord = seedData.VerseWord[1];
-        const resp : AxiosResponse = await apiGET(`/verse/2`);
-        const result: VerseInformation = resp.data.data[0];
-        // TODO: #173 include proper typing in, see verse info test example.
+        const resp = await apiGET<ResultData<VerseInformation>>(`/verse/2`);
+        const result = resp.data.data[0];
         expect(result.reflection?.length).toEqual(1);
         checkWordMatch(result.words![0], verseWord, arabicWord);
         expect(resp.data.success).toEqual(true);
     });
 
     it("get verse info for a verse that does not exist", async () => {
-        const resp = await apiGET(`/verse/${seedData.Verse.length + 1}`);
+        const resp = await apiGET<ResultData<VerseInformation>>(
+            `/verse/${seedData.Verse.length + 1}`
+        );
         expect(resp.data.code).toEqual(Errors.DB_DNE);
         expect(resp.data.success).toEqual(false);
     });

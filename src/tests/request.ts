@@ -1,4 +1,4 @@
-import axios, { AxiosRequestConfig } from "axios";
+import axios, { AxiosRequestConfig, AxiosResponse } from "axios";
 
 const API_URL = "http://localhost:3001/api"; // This should be an env variable.
 
@@ -13,14 +13,15 @@ export async function apiPOST(path: string, body = {}): Promise<any> {
         });
 }
 
-export async function apiGET(path: string): Promise<any> {
+export async function apiGET<T = any>(path: string): Promise<AxiosResponse<T>> {
     return await axios
-        .get(`${API_URL}${path}`, {
+        .get<T>(`${API_URL}${path}`, {
             validateStatus: (status) =>
                 (status >= 200 && status < 300) || status >= 400,
         })
         .catch((e) => {
             console.log(e.toJSON());
+            throw e;
         });
 }
 
